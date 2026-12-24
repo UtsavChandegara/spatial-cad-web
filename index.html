@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial CAD — Voice + Gesture Box + 3D Machine</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- Drag & drop GLB overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-card">Drop a <strong>.glb</strong> / <strong>.gltf</strong> CAD model to load</div>
+  </div>
+
+  <!-- Virtual hand arrow cursor (shown only when hand is IN BOX) -->
+  <div id="hand-cursor" class="hand-cursor hidden" aria-hidden="true">
+    <svg class="cursor-arrow" viewBox="0 0 28 28" fill="none">
+      <path d="M4 3L23 12.5L14 15L11.5 24L4 3Z" fill="currentColor" stroke="#0c1017" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+    <span class="cursor-ring"></span>
+    <span id="cursor-label" class="cursor-label"></span>
+  </div>
+
+  <!-- Top bar -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="dot" id="status-dot"></span>
+      <div>
+        <h1>Spatial CAD</h1>
+        <p class="subtitle" id="model-name">Procedural Gearbox Assembly (12T : 24T)</p>
+      </div>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill" id="pill-mode">MODE: ROTATE</span>
+      <span class="pill pill-off" id="pill-box">BOX: CAMERA OFF</span>
+      <span class="pill" id="pill-part">TARGET: WHOLE MACHINE</span>
+      <span class="pill" id="pill-fps">FPS: --</span>
+    </div>
+  </header>
+
+  <!-- Left control panel -->
+  <aside class="hud-left">
+    <section class="panel">
+      <h2>Hardware</h2>
+      <div class="btn-row">
+        <button id="btn-camera" class="btn btn-primary">Start Camera</button>
+        <button id="btn-voice" class="btn">Start Voice</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-recalibrate" class="btn btn-ghost" title="Shortcut: R">Recalibrate Box (R)</button>
+        <button id="btn-tts" class="btn btn-ghost" title="Spoken confirmations">TTS: Off</button>
+      </div>
+      <p class="hint" id="voice-status">Voice idle — click Start Voice (Chrome/Edge) or use buttons below.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Voice / Gesture Mode</h2>
+      <div class="mode-grid">
+        <button class="btn mode-btn active" data-mode="ROTATE">Rotate</button>
+        <button class="btn mode-btn" data-mode="ZOOM">Zoom</button>
+        <button class="btn mode-btn" data-mode="MOVE">Move Part</button>
+        <button class="btn mode-btn" data-mode="SELECT">Select Part</button>
+        <button class="btn mode-btn mode-wide" data-mode="IDLE">Idle / Lock</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Assembly Actions</h2>
+      <div class="btn-row">
+        <button id="btn-explode" class="btn">Explode</button>
+        <button id="btn-assemble" class="btn">Assemble</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-spin" class="btn btn-ghost">Gears: Spin</button>
+        <button id="btn-reset" class="btn btn-ghost">Reset View</button>
+      </div>
+      <label class="file-btn">
+        Load Custom .glb / .gltf
+        <input type="file" id="glb-input" accept=".glb,.gltf" hidden />
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>Parts (Click or Say Name)</h2>
+      <div id="part-list" class="part-list"></div>
+    </section>
+  </aside>
+
+  <!-- Right bottom: webcam + Gesture Box overlay -->
+  <aside class="hud-right">
+    <div class="cam-card">
+      <div class="cam-header">
+        <span>Gesture Box Monitor</span>
+        <span id="cam-calib-label">Default Box</span>
+      </div>
+      <div class="cam-stage">
+        <video id="webcam" playsinline muted autoplay></video>
+        <canvas id="overlay-canvas"></canvas>
+        <div id="cam-placeholder" class="cam-placeholder">
+          Click <strong>Start Camera</strong> to enable shoulder-calibrated Gesture Box tracking
+        </div>
+      </div>
+      <div class="cam-footer">
+        <span id="hand-telemetry">Hand: — | Open: — | Pinch: —</span>
+      </div>
+    </div>
+
+    <div class="transcript-card">
+      <div class="transcript-label">Last Voice / Action</div>
+      <div id="transcript-text" class="transcript-text">Try saying: "main gear", "move", "rotate", "zoom", "put back", "explode", "all"</div>
+    </div>
+  </aside>
+
+  <!-- Bottom help strip -->
+  <footer class="hud-bottom">
+    Mouse: Drag to orbit · Scroll to zoom · Drop any <code>.glb</code> anywhere · Keys: <code>R</code> recalibrate · <code>E</code> explode/assemble · <code>Space</code> lock/unlock
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
